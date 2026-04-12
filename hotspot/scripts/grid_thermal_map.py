@@ -6,13 +6,14 @@ import sys
 
 usage = \
 """
-usage: grid_thermal_map.py [--no-labels] <flp_file> <grid_temp_file> <filename>.png (or)
-       grid_thermal_map.py [--no-labels] <flp_file> <grid_temp_file> <rows> <cols> <filename>.png (or)
-       grid_thermal_map.py [--no-labels] <flp_file> <grid_temp_file> <rows> <cols> <min> <max> <filename>.png
+usage: grid_thermal_map.py [options] <flp_file> <grid_temp_file> <filename>.png (or)
+       grid_thermal_map.py [options] <flp_file> <grid_temp_file> <rows> <cols> <filename>.png (or)
+       grid_thermal_map.py [options] <flp_file> <grid_temp_file> <rows> <cols> <min> <max> <filename>.png
 
 Saves a heat map as a PNG image with the filename <filename>.png
 
   --no-labels      Do not draw floorplan block names (black text on the map)
+  --no-outlines    Do not draw floorplan block outlines (black rectangle edges)
 
 <flp_file>       -- path to the file containing the floorplan (eg: example.flp)
 <grid_temp_file> -- path to the grid temperatures file (eg: layer_0.grid.steady)
@@ -24,8 +25,17 @@ Saves a heat map as a PNG image with the filename <filename>.png
 
 argv = sys.argv[1:]
 show_block_names = True
-if argv and argv[0] == '--no-labels':
-  show_block_names = False
+show_block_outlines = True
+while argv and argv[0].startswith('--'):
+  opt = argv[0]
+  if opt == '--no-labels':
+    show_block_names = False
+  elif opt == '--no-outlines':
+    show_block_outlines = False
+  else:
+    print(f"Unknown option: {opt}\n")
+    print(usage)
+    sys.exit(1)
   argv = argv[1:]
 
 if len(argv) == 3:
@@ -73,8 +83,9 @@ with open(flp_filename, "r") as fp:
     x = float(parts[3])
     y = float(parts[4])
 
-    rectangle = plt.Rectangle((x, y), width, length, fc="none", ec="black")
-    axs.add_patch(rectangle)
+    if show_block_outlines:
+      rectangle = plt.Rectangle((x, y), width, length, fc="none", ec="black")
+      axs.add_patch(rectangle)
     if show_block_names:
       plt.text(x, y, name)
 
