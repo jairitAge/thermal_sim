@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+
+# 仿真大块输出（不需要进仓库可保持忽略；若要提交图可删掉对应行）
+*.grid.steady
+2dvs3d/outputs2d/
+2dvs3d/outputs3d/
+steady/outputs_*/
+2dvs3d/outputs_*/

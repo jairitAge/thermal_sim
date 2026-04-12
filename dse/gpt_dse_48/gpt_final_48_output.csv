@@ -1,0 +1,4 @@
+n_sample,n_core,core_ratio,compute_util,Max Temperature,Performance
+1,48,5,1,346.78,48.0
+1,48,5,1,354.28,48.0
+1,48,5,1,356.58,48.0
