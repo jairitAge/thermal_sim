@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 用法: bash run.sh 3d   或   bash run.sh 2d
+# 可选: SHOW_FLP_OUTLINES=0 bash run.sh 3d   # 热力图不画 floorplan 黑色分块线（默认 1 画线）
 # 需先: chmod +x run.sh
 # HOTSPOT_DIR 可覆盖；默认使用本仓库 thermal_sim/hotspot
 # 3D：logic 使用仓库根目录 3d_logic.flp（inputs_3d/3d_logic.flp 为其符号链接；改版图后请运行 sync_3d_inputs_for_root_logic.py）
@@ -15,6 +16,13 @@ OUT2D="$SCRIPT_DIR/outputs2d"
 FLP_LOGIC_ROOT="$SCRIPT_DIR/../3d_logic.flp"
 # 2D 功率：2dvs3d/power.ptrace（可用 sync_power_ptrace_2d.py 生成）
 FLP_2D="$FLP_LOGIC_ROOT"
+
+# 1=绘制分块黑线（默认）；0=不绘制（传给 grid_thermal_map.py --no-outlines）
+: "${SHOW_FLP_OUTLINES:=1}"
+GM_OUTLINE_OPTS=()
+if [[ "$SHOW_FLP_OUTLINES" == "0" ]]; then
+  GM_OUTLINE_OPTS=(--no-outlines)
+fi
 
 if [[ ! -x "$HOTSPOT_DIR/hotspot" ]]; then
   echo "错误: 找不到可执行文件 $HOTSPOT_DIR/hotspot"
@@ -56,15 +64,15 @@ if [ "$architecture" == "3d" ]; then
 
     GM="$HOTSPOT_DIR/scripts/grid_thermal_map.py"
     # 一次生成各硅片层热力图（layer0 = 根目录 3d_logic.flp）
-    python3 "$GM" --no-labels "$FLP_LOGIC_ROOT" "$OUT3D/3d_architecture_layer0.grid.steady" \
+    python3 "$GM" --no-labels "${GM_OUTLINE_OPTS[@]}" "$FLP_LOGIC_ROOT" "$OUT3D/3d_architecture_layer0.grid.steady" \
       "$GRID_ROWS" "$GRID_COLS" "$OUT3D/layer0.png"
-    python3 "$GM" --no-labels "$INPUT_3D/3d_dram_0.flp" "$OUT3D/3d_architecture_layer2.grid.steady" \
+    python3 "$GM" --no-labels "${GM_OUTLINE_OPTS[@]}" "$INPUT_3D/3d_dram_0.flp" "$OUT3D/3d_architecture_layer2.grid.steady" \
       "$GRID_ROWS" "$GRID_COLS" "$OUT3D/layer2.png"
-    python3 "$GM" --no-labels "$INPUT_3D/3d_dram_1.flp" "$OUT3D/3d_architecture_layer4.grid.steady" \
+    python3 "$GM" --no-labels "${GM_OUTLINE_OPTS[@]}" "$INPUT_3D/3d_dram_1.flp" "$OUT3D/3d_architecture_layer4.grid.steady" \
       "$GRID_ROWS" "$GRID_COLS" "$OUT3D/layer4.png"
-    python3 "$GM" --no-labels "$INPUT_3D/3d_dram_2.flp" "$OUT3D/3d_architecture_layer6.grid.steady" \
+    python3 "$GM" --no-labels "${GM_OUTLINE_OPTS[@]}" "$INPUT_3D/3d_dram_2.flp" "$OUT3D/3d_architecture_layer6.grid.steady" \
       "$GRID_ROWS" "$GRID_COLS" "$OUT3D/layer6.png"
-    python3 "$GM" --no-labels "$INPUT_3D/3d_dram_3.flp" "$OUT3D/3d_architecture_layer8.grid.steady" \
+    python3 "$GM" --no-labels "${GM_OUTLINE_OPTS[@]}" "$INPUT_3D/3d_dram_3.flp" "$OUT3D/3d_architecture_layer8.grid.steady" \
       "$GRID_ROWS" "$GRID_COLS" "$OUT3D/layer8.png"
 
     echo "完成: $OUT3D/layer0.png … layer8.png"
@@ -85,7 +93,7 @@ elif [ "$architecture" == "2d" ]; then
     "$HOTSPOT_DIR/scripts/split_grid_steady.py" \
       "$OUT2D/2d_architecture.grid.steady" 4 "$GRID_ROWS" "$GRID_COLS"
 
-    python3 "$HOTSPOT_DIR/scripts/grid_thermal_map.py" --no-labels \
+    python3 "$HOTSPOT_DIR/scripts/grid_thermal_map.py" --no-labels "${GM_OUTLINE_OPTS[@]}" \
       "$FLP_2D" "$OUT2D/2d_architecture_layer0.grid.steady" \
       "$GRID_ROWS" "$GRID_COLS" "$OUT2D/2d_architecture.png"
 
